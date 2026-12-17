@@ -166,7 +166,8 @@ h1.on+.orn{opacity:1}
 .ui{position:fixed;top:14px;right:14px;z-index:30;display:flex;gap:8px}
 .ui button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid rgba(231,247,212,.35);background:rgba(5,33,26,.55);color:var(--gl);backdrop-filter:blur(6px);font-size:14px;font-weight:500;display:none;align-items:center;gap:8px}
 .ui button:hover,.ui button:focus-visible{background:rgba(41,168,122,.35);outline:none}
-[data-p=env] #skip,[data-p=grow] #skip,[data-p=write] #skip,[data-p=final] #replay,[data-p=zoom] #replay{display:inline-flex}
+[data-p=env] #skip,[data-p=grow] #skip,[data-p=write] #skip,[data-p=final] #replay,[data-p=zoom] #replay,.ui #mus.on{display:inline-flex}
+#mus{width:44px;padding:0;justify-content:center}#mus svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#mus .x{display:none}#mus[aria-pressed=false] .x{display:inline}#mus[aria-pressed=false] .w{display:none}
 .topc{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:30;width:min(600px,calc(100vw - 28px));display:grid;justify-items:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .8s}
 [data-p=final] .topc{opacity:1;pointer-events:auto;transition-delay:1.5s}
 @media (max-width:820px){.topc{left:14px;transform:none;width:auto;justify-items:start;top:14px}.hint{font-size:12.5px;padding:0 14px;min-height:44px;display:flex;align-items:center}.rl{display:none}#replay{width:44px;padding:0;justify-content:center;font-size:18px}}
@@ -174,7 +175,8 @@ h1.on+.orn{opacity:1}
 @media (min-width:821px){.hint{display:none}}
 
 </style>
-<div class="ui"><button id="skip" type="button">Keç</button><button id="replay" type="button" aria-label="Yenidən bax">↻<span class="rl"> Yenidən bax</span></button></div>
+<audio id="bgm" src="musiqi.mp3" loop preload="auto"></audio>
+<div class="ui"><button id="mus" type="button" aria-label="Musiqi" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button><button id="skip" type="button">Keç</button><button id="replay" type="button" aria-label="Yenidən bax">↻<span class="rl"> Yenidən bax</span></button></div>
 <div class="topc">
   <div class="hint">Oxumaq üçün məktuba toxunun</div>
 </div>
@@ -370,7 +372,7 @@ async function play(){
   if(!await ok(1100))return;
   EW.classList.add('wait');
   await new Promise(r=>{const f=e=>{if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault()}
-    EW.removeEventListener('click',f);EN.removeEventListener('keydown',f);r()};
+    EW.removeEventListener('click',f);EN.removeEventListener('keydown',f);music();r()};
     EW.addEventListener('click',f);EN.addEventListener('keydown',f)});
   if(id!==run)return;
   EW.classList.remove('wait');EN.classList.add('unseal');
@@ -391,7 +393,11 @@ async function play(){
   B.dataset.p='final';full(false);
 }
 function skip(){run++;showAll();B.dataset.p='final';full(false,true)}
-document.getElementById('skip').onclick=skip;
+const BGM=document.getElementById('bgm'),MUS=document.getElementById('mus');BGM.volume=.6;
+let musOn=true;
+function music(){if(!musOn)return;const p=BGM.play();MUS.classList.add('on');if(p&&p.catch)p.catch(()=>{musOn=false;MUS.setAttribute('aria-pressed','false')})}
+MUS.onclick=()=>{musOn=!musOn;MUS.setAttribute('aria-pressed',String(musOn));if(musOn){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}else BGM.pause()};
+document.getElementById('skip').onclick=()=>{music();skip()};
 document.getElementById('replay').onclick=play;
 const zoom=on=>{B.dataset.p=on?'zoom':'final';full(on)};
 L.addEventListener('click',e=>{if(e.target.closest('a'))return;const p=B.dataset.p;if(p==='final')zoom(true);else if(p==='zoom')zoom(false)});
